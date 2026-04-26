@@ -1,0 +1,336 @@
+Step 0: Check Docker
+
+Open Command Prompt (cmd):
+
+docker --version
+
+Step 1: Create folder
+mkdir event-registration
+cd event-registration
+
+Step 2: Create files
+
+Create these 4 things:
+
+app.py
+requirements.txt
+Dockerfile
+templates folder
+
+app.py 
+paste:
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.route('/', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        name = request.form['name']
+        email = request.form['email']
+        event = request.form['event']
+        return f"<h2>Thank you {name} for registering for {event}!</h2><p>Confirmation sent to {email}</p>"
+    return render_template('index.html')
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+Step 4: Create HTML
+
+👉 Create folder:
+
+mkdir templates
+
+👉 Inside it create index.html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Event Registration</title>
+</head>
+<body>
+<h1>Event Registration Form</h1>
+
+<form method="POST">
+<label>Name:</label><br>
+<input type="text" name="name" required><br><br>
+
+<label>Email:</label><br>
+<input type="email" name="email" required><br><br>
+
+<label>Select Event:</label><br>
+<select name="event">
+<option value="Hackathon">Hackathon</option>
+<option value="Workshop">Workshop</option>
+<option value="Seminar">Seminar</option>
+</select><br><br>
+
+<button type="submit">Register</button>
+</form>
+
+</body>
+</html>
+
+Step 5: requirements.txt
+Flask==2.3.2
+
+Step 6: Dockerfile
+FROM python:3.10-slim
+WORKDIR /app
+COPY requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+Step 1: Build Image
+docker build -t event-registration-app .
+
+Step 2: Run Container
+docker run -p 5000:5000 event-registration-app
+
+Step 3: Open Browser
+http://localhost:5000
+
+PART 1: CHECK GIT
+
+Open CMD:
+
+git --version
+
+PART 2: BASIC SETUP
+git config --global user.name "Your Name"
+git config --global user.email "your@email.com"
+
+Go to your previous folder:
+
+cd event-registration
+git init
+
+git add .
+git commit -m "Initial commit - Flask app with Docker"
+
+Step 1: Create repo on GitHub
+Name: event-registration-devops
+Step 2: Link it
+git remote add origin https://github.com/yourusername/event-registration-devops.git
+git branch -M main
+git push -u origin main
+
+go to jenkins
+
+PART 3: CREATE FIRST JOB
+✅ Step 1: Click
+
+👉 “New Item”
+
+✅ Step 2:
+Name: my-first-job
+Select: Freestyle Project
+✅ Step 3: Configure
+👉 Source Code Management:
+Select Git
+Paste your GitHub repo URL
+👉 Build Step:
+
+Click:
+👉 “Execute Windows Batch Command”
+
+Add:
+
+echo Build Successful
+✅ Step 4: Save
+▶️ Step 5: Build
+
+Click:
+👉 Build Now
+
+🧪 OUTPUT
+
+👉 Build runs
+👉 Console Output shows:
+
+Build Successful
+
+PART 4: CONNECT WITH GITHUB (Webhook)
+🎯 Purpose:
+
+Auto build when code changes
+
+✅ Step 1: Go to GitHub repo
+
+👉 Settings → Webhooks
+
+✅ Step 2: Add webhook
+
+URL:
+setup ngrok in pc then
+take the url from ngrok 
+in cmd or start type ngrok 
+http://your-system-ip:8080/github-webhook/
+✅ Step 3:
+
+Select:
+👉 Push events
+
+🧠 What happens:
+Push code → Jenkins auto builds
+
+PART 2: CREATE JENKINSFILE
+✅ Step 1: Create file
+
+Inside project folder:
+
+Jenkinsfile
+pipeline {
+    agent any
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main' , url: 'https://github.com/CI-CD-Jenkins.git'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t event-registration-app .'
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                bat 'docker run -d -p 5001:5000 event-registration-app'
+            }
+        }
+
+        stage('Test Application') {
+            steps {
+                echo 'Application Deployed Successfully'
+            }
+        }
+    }
+}
+
+PART 3: PUSH FILE TO GITHUB
+git add .
+git commit -m "Added Jenkins pipeline"
+git push
+
+PART 4: CREATE PIPELINE JOB IN JENKINS
+✅ Step 1:
+
+👉 New Item
+
+✅ Step 2:
+Name: ci-cd-pipeline
+Select: Pipeline
+✅ Step 3: Configure
+
+👉 Pipeline section:
+
+Select: Pipeline script from SCM
+SCM: Git
+Repo URL: your GitHub repo
+Branch:
+*/main
+✅ Step 4: Save
+▶️ PART 5: RUN PIPELINE
+
+Click:
+👉 Build Now
+
+EXPECTED OUTPUT
+
+In Jenkins console:
+
+You will see stages:
+
+Clone Repository
+Build Docker Image
+Run Container
+Test Application
+
+Imp : ensure that all container stop with port 5001
+
+
+🗣️ VIVA QUESTIONS (VERY IMPORTANT)
+1. What is CI/CD?
+
+👉 CI:
+Automatic build & testing
+
+👉 CD:
+Automatic deployment
+
+2. What is Jenkinsfile?
+
+👉 File that defines pipeline steps
+
+3. What is pipeline?
+
+👉 Sequence of stages (build, test, deploy)
+
+4. Why automation needed?
+
+👉 Faster, error-free deployment
+
+5. What is stage in pipeline?
+
+👉 Step in process (build/test/deploy)
+
+6. Difference freestyle vs pipeline?
+Freestyle	Pipeline
+Simple job	Script-based
+Limited	Flexible
+
+Viva Preparation (VERY IMPORTANT)
+🔹 Basic Questions
+
+Q1: What is CI?
+👉 Continuous Integration — automatically building and testing code when changes are made.
+
+Q2: What is Jenkins?
+👉 Jenkins is an automation tool used for CI/CD pipelines.
+
+Q3: Why Docker?
+👉 Ensures application runs same in all environments.
+
+Q4: What is pipeline?
+👉 Sequence of steps (build → test → deploy)
+
+Q5: What does docker build do?
+👉 Creates an image from Dockerfile
+
+Q6: What is GitHub used for?
+👉 Code hosting and version control
+
+Q7: What is a stage in Jenkins?
+👉 A step in pipeline (build/test/etc.)
+
+🔹 Medium-Level Questions
+
+Q: Difference between CI and CD?
+
+CI → Build & test
+CD → Deploy automatically
+
+Q: What is Docker image vs container?
+
+Image → blueprint
+Container → running instance
+
+Q: Why use Flask?
+👉 Lightweight Python web framework
+
+🔹 Practical Viva (VERY IMPORTANT)
+
+Q: What happens when you click "Build Now"?
+👉 Jenkins:
+
+Pulls code
+Builds Docker image
+Runs tests
+Shows result
+
+Q: What if build fails?
+👉 Error shown in console output

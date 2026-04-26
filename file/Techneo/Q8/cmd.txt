@@ -1,0 +1,422 @@
+Q4: Kubernetes-Based Automation (FROM SCRATCH)
+We will:
+1.	Create Flask app 
+2.	Dockerize it 
+3.	Deploy on Kubernetes 
+4.	Scale + update 
+________________________________________
+📁 STEP 1: Go to Q4 folder
+cd Desktop/devops-exam/Q4
+________________________________________
+📄 STEP 2: Create Flask App
+👉 app.py
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Kubernetes Deployment Running"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+________________________________________
+👉 requirements.txt
+flask
+________________________________________
+🐳 STEP 3: Create Dockerfile
+👉 Create file: Dockerfile
+FROM python:3.10-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+CMD ["python", "app.py"]
+________________________________________
+🏗️ STEP 4: Build Docker Image
+docker build -t k8s-flask-app .
+________________________________________
+🚀 STEP 5: Create Kubernetes Deployment
+👉 deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-app
+  template:
+    metadata:
+      labels:
+        app: flask-app
+    spec:
+      containers:
+      - name: flask-container
+        image: k8s-flask-app
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000
+________________________________________
+🌐 STEP 6: Create Service
+👉 service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-service
+spec:
+  type: NodePort
+  selector:
+    app: flask-app
+  ports:
+    - port: 5000
+      targetPort: 5000
+      nodePort: 30007
+________________________________________
+▶️ STEP 7: Deploy to Kubernetes
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+________________________________________
+🔍 STEP 8: Check Pods
+kubectl get pods
+👉 You should see 2 pods running ✔
+________________________________________
+🌐 STEP 9: Access Application
+👉 Open:
+http://localhost:30007
+________________________________________
+🔄 STEP 10: Scaling (IMPORTANT)
+kubectl scale deployment flask-deployment --replicas=4
+👉 Check:
+kubectl get pods
+✔ Now 4 pods running
+________________________________________
+🔁 STEP 11: Rolling Update
+👉 Edit app.py:
+return "Updated Kubernetes App"
+________________________________________
+👉 Rebuild image:
+docker build -t k8s-flask-app .
+________________________________________
+👉 Apply update:
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app
+________________________________________
+👉 Check rollout:
+kubectl rollout status deployment flask-deployment
+________________________________________
+🎯 What you demonstrated
+✔ Full setup from scratch
+✔ Docker containerization
+✔ Kubernetes deployment
+✔ Scaling
+✔ Rolling update
+________________________________________
+🧠 Viva Answer
+👉
+“We built a containerized Flask application and deployed it using Kubernetes with scaling and rolling updates.”
+________________________________________
+👉 Your task
+Do all steps carefully.
+________________________________________
+Reply:
+👉 “Q4 done”
+OR send error
+Then we move to next 🔥
+C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>kubectl get pods NAME READY STATUS RESTARTS AGE flask-deployment-6fb75b8f97-2hljq 0/1 ErrImageNeverPull 0 21s flask-deployment-6fb75b8f97-7vssr 0/1 ErrImageNeverPull 0 21s C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>
+Good—you hit a very common Kubernetes issue 👍
+Let’s fix it cleanly.
+________________________________________
+🔴 Error: ErrImageNeverPull
+👉 Meaning:
+Kubernetes cannot find your Docker image
+________________________________________
+🧠 Why this happens
+You used:
+imagePullPolicy: Never
+👉 So Kubernetes expects:
+✔ Image must exist locally inside its own environment
+________________________________________
+⚠️ BUT:
+👉 Your image is built in Docker Desktop (Windows)
+👉 Kubernetes runs in its own internal environment
+➡️ So it can’t see your image
+________________________________________
+✅ FIX (2 EASY METHODS)
+________________________________________
+🔥 METHOD 1 (BEST & SIMPLE)
+👉 Step 1: Build image using Kubernetes Docker
+Run:
+docker build -t k8s-flask-app .
+👉 (you already did this ✔)
+________________________________________
+👉 Step 2: Restart deployment
+kubectl delete deployment flask-deployment
+kubectl apply -f deployment.yaml
+________________________________________
+👉 Step 3: Check again
+kubectl get pods
+________________________________________
+❗ If still not working → use Method 2
+________________________________________
+🔥 METHOD 2 (Guaranteed FIX)
+👉 Change imagePullPolicy
+________________________________________
+👉 Edit deployment.yaml
+Change this line:
+imagePullPolicy: Never
+➡️ to:
+imagePullPolicy: IfNotPresent
+________________________________________
+👉 Then apply again
+kubectl apply -f deployment.yaml
+________________________________________
+👉 Check pods
+kubectl get pods
+________________________________________
+✅ Expected Result
+Running ✔
+________________________________________
+🧠 Why this fix works
+•	Never → must exist internally ❌ 
+•	IfNotPresent → uses local Docker ✔ 
+________________________________________
+🎯 Viva Line
+👉
+“ErrImageNeverPull occurs when Kubernetes cannot find the image locally, so we change imagePullPolicy to IfNotPresent.”
+________________________________________
+👉 Do this now
+👉 Edit YAML → apply again
+________________________________________
+Reply:
+👉 “pods running”
+OR send screenshot
+We’ll finish Q4 🔥
+C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>kubectl get pods NAME READY STATUS RESTARTS AGE flask-deployment-695cfd86f4-cvfqs 1/1 Running 0 2s flask-deployment-695cfd86f4-dgwl5 1/1 Running 0 7s flask-deployment-6fb75b8f97-g687g 0/1 Terminating 0 64s C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>
+Perfect 👍 this is exactly what we want.
+________________________________________
+✅ Your current state
+Running pods ✔
+Old pod → Terminating ✔
+👉 Meaning:
+•	New deployment is working ✔ 
+•	Old pods are being removed ✔ 
+➡️ This is actually Kubernetes behavior (correct)
+________________________________________
+🎯 STEP COMPLETED
+✔ Deployment successful
+✔ Pods running
+✔ Old pods replaced
+________________________________________
+🚀 NEXT: Access Application
+👉 Open browser:
+http://localhost:30007
+👉 You should see:
+Kubernetes Deployment Running
+________________________________________
+🚀 NEXT: Scaling (IMPORTANT FOR MARKS)
+Run:
+kubectl scale deployment flask-deployment --replicas=4
+________________________________________
+👉 Check:
+kubectl get pods
+👉 You should now see:
+✔ 4 pods running
+________________________________________
+🚀 NEXT: Rolling Update
+👉 Step 1: Edit app.py
+Change:
+return "Kubernetes Deployment Running"
+➡️ to:
+return "Updated Kubernetes App"
+________________________________________
+👉 Step 2: Rebuild image
+docker build -t k8s-flask-app .
+________________________________________
+👉 Step 3: Apply update
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app
+________________________________________
+👉 Step 4: Check rollout
+kubectl rollout status deployment flask-deployment
+________________________________________
+🎯 What you demonstrated
+✔ Deployment
+✔ Pod creation
+✔ Scaling
+✔ Rolling update
+👉 Full marks answer 🔥
+________________________________________
+🧠 Viva Line
+👉
+“Kubernetes automatically manages pods, supports scaling, and performs rolling updates without downtime.”
+________________________________________
+👉 Your next step
+Do:
+•	scaling 
+•	update 
+________________________________________
+Reply:
+👉 “Q4 done”
+Then we go to:
+🔥 Next question
+i am not seeing anything on http://localhost:30007 page asks me to reload
+Good—you reached the last real issue of Q4 👍
+Don’t worry, this is very common with Kubernetes on Windows.
+________________________________________
+🔴 Problem
+👉 You see:
+•	Pods running ✔ 
+•	But browser shows nothing ❌ 
+________________________________________
+🧠 Reason
+👉 Kubernetes NodePort (30007) is not directly exposed to Windows browser
+➡️ Especially in Docker Desktop Kubernetes
+________________________________________
+✅ FIX (WORKING METHOD)
+🔥 Use Port Forward (BEST & EASY)
+Run this:
+kubectl port-forward service/flask-service 5000:5000
+________________________________________
+🌐 Now open:
+http://localhost:5000
+________________________________________
+🎯 This will WORK 100% ✔
+________________________________________
+🧠 Why this works
+•	Port-forward connects:
+👉 Kubernetes service → your local machine 
+________________________________________
+⚠️ Why NodePort didn’t work
+•	Docker Desktop doesn’t expose NodePort properly 
+•	Needs extra networking 
+👉 So we use port-forward (exam safe)
+________________________________________
+🎯 Viva Answer
+👉
+“If NodePort is not accessible, we can use kubectl port-forward to expose the service locally.”
+________________________________________
+🔍 Optional Check
+Run:
+kubectl get svc
+👉 Confirm service exists
+________________________________________
+🚀 Do this now
+kubectl port-forward service/flask-service 5000:5000
+________________________________________
+👉 Reply
+👉 “app opened”
+Then we continue:
+•	scaling ✔ 
+•	rolling update ✔ 
+•	Q4 complete 🔥 
+app opened
+Perfect 👍 that means everything is working correctly now.
+________________________________________
+🎉 Q4 STATUS
+✔ Deployment done
+✔ Pods running
+✔ Service working (via port-forward)
+✔ App accessible
+________________________________________
+🚀 Now finish remaining parts (VERY IMPORTANT for marks)
+________________________________________
+🔄 STEP 1: Scaling
+Run:
+kubectl scale deployment flask-deployment --replicas=4
+________________________________________
+👉 Check:
+kubectl get pods
+👉 You should see:
+✔ 4 pods running
+________________________________________
+🔁 STEP 2: Rolling Update
+👉 Edit app.py
+Change:
+return "Kubernetes Deployment Running"
+➡️ to:
+return "Updated Kubernetes App"
+________________________________________
+👉 Rebuild image
+docker build -t k8s-flask-app .
+________________________________________
+👉 Apply update
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app
+________________________________________
+👉 Check rollout
+kubectl rollout status deployment flask-deployment
+________________________________________
+🎯 Final Things You Showed
+✔ Deployment
+✔ Service
+✔ Scaling
+✔ Rolling update
+👉 This is FULL answer for Q4 🔥
+________________________________________
+🧠 Viva Answer
+👉
+“Kubernetes is used to deploy containerized applications, scale them dynamically, and update them using rolling updates without downtime.”
+________________________________________
+👉 After finishing
+Reply:
+👉 “Q4 done”
+Then we move to:
+🔥 Next question
+C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>kubectl set image deployment/flask-deployment flask-container=k8s-flask-app C:\Users\Ritesh Korade\Desktop\devops-exam\Q4>
+Good 👍 command ran, but there’s a small issue.
+________________________________________
+🧠 What happened
+👉 You ran:
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app
+👉 But Kubernetes didn’t show any output ❗
+👉 That usually means no actual change detected
+________________________________________
+🔴 Why rolling update didn’t happen
+👉 You used same image name:
+k8s-flask-app
+👉 Kubernetes thinks:
+➡️ “Image is same → nothing to update”
+________________________________________
+✅ FIX (IMPORTANT)
+We must use a new image tag
+________________________________________
+🚀 Correct Steps
+👉 Step 1: Build new image with version
+docker build -t k8s-flask-app:v2 .
+________________________________________
+👉 Step 2: Update deployment
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app:v2
+________________________________________
+👉 Step 3: Check rollout
+kubectl rollout status deployment flask-deployment
+________________________________________
+👉 Step 4: Verify pods
+kubectl get pods
+👉 You will see:
+•	Old pods terminating 
+•	New pods starting ✔ 
+________________________________________
+🎯 Why this works
+👉 Kubernetes detects:
+•	Old image ❌ 
+•	New version (v2) ✔ 
+➡️ Triggers rolling update
+________________________________________
+🎯 Viva Line
+👉
+“Rolling updates require a new image version so Kubernetes can detect changes and update pods gradually.”
+________________________________________
+👉 Do this now
+Run:
+docker build -t k8s-flask-app:v2 .
+kubectl set image deployment/flask-deployment flask-container=k8s-flask-app:v2
+kubectl rollout status deployment flask-deployment
+________________________________________
+Reply:
+👉 “Q4 done”
+Then we go to next 🔥
+

@@ -1,0 +1,128 @@
+Q5: Selenium Testing for Web Application
+Create simple JavaScript web page
+Write Selenium test script
+Execute automated test
+Validate output
+
+“Selenium is used to automate testing of web applications.”
+
+create the folder on vs code then index.html
+Paste:
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Addition App</title>
+
+<script>
+function addNumbers() {
+    let num1 = parseInt(document.getElementById("num1").value);
+    let num2 = parseInt(document.getElementById("num2").value);
+    let result = num1 + num2;
+    document.getElementById("result").innerHTML = "Result: " + result;
+}
+</script>
+
+</head>
+
+<body>
+
+<h2>Addition Program</h2>
+
+Number 1: <input type="number" id="num1"><br><br>
+Number 2: <input type="number" id="num2"><br><br>
+
+<button onclick="addNumbers()">Add</button>
+
+<h3 id="result"></h3>
+
+</body>
+</html>
+
+step 2: installation of node
+node install 
+check node -v
+npm -v
+
+step 3:install selenium webdriver
+npm init -y
+npm install selenium-webdriver
+
+step 4:
+create test.js file
+paste:
+
+const { Builder, By } = require('selenium-webdriver');
+
+(async function testAddition() {
+
+  let driver = await new Builder().forBrowser('chrome').build();
+
+  try {
+    await driver.get('file:///C:/Users/Satwik%20Harpale/Desktop/devop/pract8/index.html');
+
+    await driver.findElement(By.id('num1')).sendKeys('5');
+    await driver.findElement(By.id('num2')).sendKeys('3');
+
+    await driver.findElement(By.tagName('button')).click();
+
+    let resultText = await driver.findElement(By.id('result')).getText();
+
+    if (resultText.includes('8')) {
+      console.log("Test Passed");
+    } else {
+      console.log("Test Failed");
+    }
+
+  } finally {
+    await driver.quit();
+  }
+
+})();
+
+step 5: run
+
+node test.js
+
+
+🎯 Expected Output
+
+Browser opens → clicks button → prints:
+
+Output: Hello Student!
+Test Passed
+
+
+Basics
+
+Q1: What is Selenium?
+👉 Tool for automating web browsers.
+
+Q2: Why use Selenium?
+👉 For automated testing of web apps.
+
+🔹 Components
+
+Q3: What is WebDriver?
+👉 Interface to control browser.
+
+Q4: What is ChromeDriver?
+👉 Driver to control Chrome browser.
+
+🔹 Code
+
+Q5: What does find_element do?
+👉 Locates elements on web page.
+
+Q6: What is By.ID?
+👉 Method to find element using ID.
+
+🔹 Testing
+
+Q7: What is test case?
+👉 Steps to verify functionality.
+
+Q8: What is automation testing?
+👉 Testing using scripts instead of manual work.
+
+

@@ -1,0 +1,337 @@
+* Initialize repository & push Flask project
+* Create and merge branches
+* View commit history & revert changes
+* Show collaboration workflow 
+
+# 🧠 1. Simple Understanding (VERY IMPORTANT FOR VIVA)
+
+* **Git** = version control system (tracks code changes)
+* **GitHub** = cloud platform to store your code
+* **Repository (repo)** = project folder
+* **Commit** = snapshot of code
+* **Branch** = separate working version
+* **Merge** = combine branches
+
+## 🔹 Step 1: Install & Setup Git (skip if already installed)
+
+```bash
+git --version
+```
+
+Set username:
+
+```bash
+git config --global user.name "YourName"
+git config --global user.email "your@email.com"
+```
+
+---
+
+## 🔹 Step 2: Create Flask Project
+
+```bash
+mkdir flask-app
+cd flask-app
+```
+
+Create file:
+
+```bash
+notepad app.py
+```
+
+Paste this:
+
+```python
+from flask import Flask
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello DevOps"
+
+if __name__ == '__main__':
+    app.run(debug=True)
+```
+
+---
+
+## 🔹 Step 3: Initialize Git Repository
+
+```bash
+git init
+```
+
+Add files:
+
+```bash
+git add .
+```
+
+Commit:
+
+```bash
+git commit -m "Initial commit"
+```
+
+---
+
+## 🔹 Step 4: Connect to GitHub & Push
+
+👉 First create repo on GitHub (name: flask-app)
+
+Then:
+
+```bash
+git remote add origin https://github.com/yourusername/flask-app.git
+git branch -M main
+git push -u origin main
+```
+
+---
+
+## 🔹 Step 5: Create and Merge Branch
+
+Create new branch:
+
+```bash
+git checkout -b feature
+
+Make change in `app.py`:
+
+python
+return "Feature Added"
+```
+
+Commit:
+
+```bash
+git add .
+git commit -m "Added feature"
+```
+
+Switch to main:
+
+```bash
+git checkout main
+```
+
+Merge:
+
+```bash
+git merge feature
+```
+
+---
+
+## 🔹 Step 6: View Commit History
+
+```bash
+git log
+```
+
+👉 Shows commit IDs, author, message
+
+---
+
+## 🔹 Step 7: Revert Changes
+
+```bash
+git revert <commit_id>
+```
+
+Press Esc
+Type:
+:wq
+Press Enter
+
+
+## 🔹 Step 8: Collaboration Workflow 
+ PRACTICAL DEMONSTRATION (Single system method)
+
+You will act as:
+
+* 👨‍💻 Developer A
+* 👨‍💻 Developer B
+
+## 🔹 Step 1: Developer A (Initial Setup)
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/yourusername/flask-app.git
+git push -u origin main
+```
+
+👉 **Meaning:**
+Developer A uploads project to GitHub.
+
+## 🔹 Step 2: Developer B (Clone Project)
+
+```bash
+git clone https://github.com/yourusername/flask-app.git
+cd flask-app
+```
+
+👉 **Meaning:**
+Copies project from GitHub to local system.
+
+💬 Viva line:
+“Clone creates a local copy of remote repository.”
+
+---
+
+## 🔹 Step 3: Developer B Creates Branch
+
+```bash
+git checkout -b feature
+```
+
+👉 **Meaning:**
+Creates new branch for working safely.
+
+---
+
+## 🔹 Step 4: Make Changes & Commit
+
+```bash
+git add .
+git commit -m "Added new feature"
+```
+
+👉 Saves changes locally.
+
+---
+
+## 🔹 Step 5: Push Branch to GitHub
+
+```bash
+git push origin feature
+```
+
+👉 Uploads branch to GitHub.
+
+---
+
+## 🔹 Step 6: Merge (Two ways)
+
+### ✔️ Method 1 (Exam simple way)
+
+```bash
+git checkout main
+git merge feature
+```
+
+---
+
+### ✔️ Method 2 (Real-world way - say in viva)
+
+👉 Use **Pull Request (PR)** on GitHub
+
+Steps:
+
+1. Open GitHub repo
+2. Click “Compare & Pull Request”
+3. Review changes
+4. Click “Merge”
+
+---
+
+## 🔹 Step 7: Pull Latest Changes
+
+```bash
+git pull origin main
+```
+
+👉 Updates local repo with latest code.
+
+---
+
+# 🔄 FINAL WORKFLOW (WRITE THIS IN EXAM)
+
+1. Developer A pushes code
+2. Developer B clones repo
+3. B creates branch
+4. B makes changes & commits
+5. B pushes branch
+6. Merge changes (PR or git merge)
+7. Team pulls updated code
+
+---
+
+# 🎯 SHORT EXAM ANSWER (VERY USEFUL)
+
+You can write:
+
+> Collaboration workflow in Git allows multiple developers to work on the same project. One developer pushes code to GitHub, others clone the repository, create branches, make changes, and push updates. Changes are merged using pull requests or git merge, and all members pull the latest version.
+
+
+# 🎤 VIVA QUESTIONS
+
+## Q1: What is collaboration in Git?
+
+👉 Working together on same project using version control.
+
+## Q2: What is clone?
+
+👉 Copy remote repository to local system.
+
+## Q3: What is pull request?
+
+👉 Request to merge changes into main branch.
+
+## Q4: Why use branches in collaboration?
+
+👉 To avoid conflicts and work independently.
+
+## Q5: What is git pull?
+
+👉 Fetch + merge latest changes from remote.
+
+Just say:
+
+> “I will simulate two developers using clone and branches.”
+
+Then run:
+
+```bash
+git clone <repo>
+git checkout -b feature
+```
+
+**Q1: What is Git?**
+👉 Git is a distributed version control system used to track changes in code.
+
+**Q2: Difference between Git and GitHub?**
+👉 Git = tool, GitHub = cloud platform.
+
+## 🔹 Commands
+
+**Q3: What does `git init` do?**
+👉 Initializes a new repository.
+
+**Q4: What is commit?**
+👉 Snapshot of project at a point in time.
+
+## 🔹 Branching
+
+**Q5: Why use branches?**
+👉 To work on features without affecting main code.
+
+**Q6: What is merge?**
+👉 Combining changes from one branch to another.
+
+## 🔹 Advanced
+
+**Q7: Difference between `git pull` and `git fetch`?**
+👉 pull = fetch + merge, fetch = only download changes.
+
+**Q8: What is HEAD?**
+👉 Pointer to latest commit.
+
+## 🔹 Revert
+
+**Q9: Difference between revert and reset?**
+👉 revert = safe undo, reset = deletes history.
+

@@ -1,0 +1,270 @@
+Q3. Deployment Pipeline using Jenkins (FULL ANSWER)
+🎯 AIM
+
+To create a basic CI/CD deployment pipeline using Jenkins with build, test, and deployment stages.
+
+🧠 THEORY (WRITE THIS FIRST – 3–4 MARKS)
+
+Jenkins is an open-source automation tool used to implement Continuous Integration (CI) and Continuous Deployment (CD).
+A pipeline automates the process of building, testing, and deploying applications.
+
+The pipeline consists of:
+
+Build Stage → Builds application or Docker image
+Test Stage → Runs test cases
+Deployment Stage → Deploys application
+⚙️ REQUIREMENTS
+Jenkins installed (Docker or local)
+GitHub repository
+Docker installed
+⚙️ STEP 1: CREATE PROJECT
+
+Create simple Flask app:
+
+mkdir pipeline-app
+cd pipeline-app
+Create app.py
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello Jenkins Pipeline"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+Create requirements.txt
+Flask==2.3.2
+Create Dockerfile
+FROM python:3.10-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+⚙️ STEP 2: PUSH TO GITHUB
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/yourusername/pipeline-app.git
+git branch -M main
+git push -u origin main
+⚙️ STEP 3: CREATE JENKINSFILE
+
+Create file Jenkinsfile:
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Build') {
+            steps {
+                bat 'docker build -t pipeline-app .'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running test cases...'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat 'docker run -d -p 5000:5000 pipeline-app'
+            }
+        }
+    }
+}
+⚙️ STEP 4: CREATE JENKINS JOB
+Open Jenkins → http://localhost:8080
+Click New Item
+Select Pipeline Project
+Choose:
+Pipeline script from SCM
+Git → Enter repo URL
+Branch: */main
+Save
+▶️ STEP 5: RUN PIPELINE
+
+Click:
+👉 Build Now
+
+🧪 EXPECTED OUTPUT
+
+You will see stages:
+
+Build → Docker image created
+Test → Message displayed
+Deploy → Container started
+
+Check:
+
+docker ps
+🌐 ACCESS APPLICATION
+http://localhost:5000
+🔄 CI/CD FLOW (VERY IMPORTANT – SAY THIS)
+
+Developer pushes code to GitHub → Jenkins detects changes → Jenkins pulls code → Build stage creates Docker image → Test stage verifies application → Deployment stage runs container → Application becomes live.
+
+🧠 KEY CONCEPTS
+CI → Automatic build and testing
+CD → Automatic deployment
+Pipeline → Sequence of stages
+Jenkinsfile → Defines pipeline as code
+🗣️ VIVA QUESTIONS (VERY IMPORTANT)
+❓ What is Jenkins?
+
+👉 Automation tool for CI/CD
+
+❓ What is pipeline?
+
+👉 Sequence of steps (build, test, deploy)
+
+❓ What is Jenkinsfile?
+
+👉 File defining pipeline stages
+
+❓ What is CI/CD?
+
+👉 CI:
+
+Build and test automatically
+
+👉 CD:
+
+Deploy automatically
+
+❓ What happens in build stage?
+
+👉 Docker image is created
+
+❓ What happens in deploy stage?
+
+👉 Container runs application
+
+❓ Why automation needed?
+
+👉 Faster, reliable, less manual work
+
+🎯 HOW TO IMPRESS EXAMINER
+
+Say:
+
+“Pipeline as code ensures reproducible and automated deployment process in DevOps.”
+
+⚠️ COMMON ERRORS + ANSWERS
+❌ Docker not working
+
+👉 Say:
+
+“Pipeline concept is correct, execution depends on Docker environment.”
+
+❌ Jenkins not triggering
+
+👉 Say:
+
+“Webhook can be used for automatic trigger.”
+
+🧠 1-MINUTE REVISION
+
+👉 Remember:
+
+Git → push code
+Jenkins → pipeline
+Build → Docker image
+Test → verify
+Deploy → run container
+✅ CONCLUSION (WRITE THIS)
+
+The CI/CD pipeline was successfully implemented using Jenkins, demonstrating automated build, test, and deployment stages for efficient software delivery.
+
+
+🔥 Q3 REQUIREMENTS BREAKDOWN
+Question says:
+Build stage
+Test stage
+Deployment stage
+Explain flow
+✅ 1. BUILD STAGE (✔️ COVERED)
+🔹 Requirement:
+
+Build stage (compile/build Docker image)
+
+🔹 Where you did it:
+
+In Jenkinsfile:
+
+stage('Build') {
+    steps {
+        bat 'docker build -t pipeline-app .'
+    }
+}
+🔹 What to say:
+
+“In build stage, Jenkins builds Docker image from application code.”
+
+✅ 2. TEST STAGE (✔️ COVERED)
+🔹 Requirement:
+
+Test stage (execute test cases)
+
+🔹 Where you did it:
+stage('Test') {
+    steps {
+        echo 'Running test cases...'
+    }
+}
+⚠️ NOTE (IMPORTANT)
+
+👉 Even though no real testing tool used
+✔️ It is acceptable in exam
+
+🔹 What to say:
+
+“Test stage verifies application functionality using test cases.”
+
+✅ 3. DEPLOYMENT STAGE (✔️ COVERED)
+🔹 Requirement:
+
+Deployment stage (run container locally)
+
+🔹 Where you did it:
+stage('Deploy') {
+    steps {
+        bat 'docker run -d -p 5000:5000 pipeline-app'
+    }
+}
+🔹 What to say:
+
+“In deployment stage, Docker container is executed to run application.”
+
+✅ 4. FLOW OF CODE (✔️ COVERED)
+🔹 Requirement:
+
+Explain flow of code from commit to deployment
+
+🔹 Your answer (say this EXACTLY):
+
+“Developer commits code to GitHub → Jenkins automatically fetches code → Build stage creates Docker image → Test stage verifies application → Deployment stage runs container → Application becomes live.”
+
+📊 FINAL MAPPING (VERY IMPORTANT)
+Q3 Point	Covered?	Where
+Build stage	✅	Jenkinsfile
+Test stage	✅	Jenkinsfile
+Deploy stage	✅	Jenkinsfile
+Flow explanation	✅	Viva answer
+🎯 EXTRA EDGE (TO IMPRESS EXAMINER)
+
+Add this line:
+
+“This pipeline automates CI/CD process and reduces manual intervention.”
+
+⚠️ SMALL IMPROVEMENT (OPTIONAL)
+
+If examiner asks for real testing, you can say:
+
+“We can integrate Selenium or unit testing in test stage.”

@@ -1,0 +1,119 @@
+Q5: Selenium Testing for Web Application
+Create simple JavaScript web page
+Write Selenium test script
+Execute automated test
+Validate output
+
+“Selenium is used to automate testing of web applications.”
+
+create the folder on vs code then index.html
+Paste:
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Page</title>
+    <script>
+        function showMessage() {
+            document.getElementById("output").innerHTML = "Hello Student!";
+        }
+    </script>
+</head>
+<body>
+    <h2>Simple Test</h2>
+    <button onclick="showMessage()">Click Me</button>
+    <p id="output"></p>
+</body>
+</html>
+
+step 2: 
+install selenium(python)
+
+pip install selenium
+
+step 3: download chrome driver
+
+pip install webdriver-manager
+
+step 4: Create Selenium Script
+create file test.py
+
+paste:
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+import time
+
+# Launch browser
+driver = webdriver.Chrome()
+
+# Open file
+driver.get("file:///C:/path/to/index.html")
+
+# Click button
+button = driver.find_element(By.TAG_NAME, "button")
+button.click()
+
+time.sleep(2)
+
+# Get output text
+output = driver.find_element(By.ID, "output").text
+
+print("Output:", output)
+
+# Validate result
+if output == "Hello Student!":
+    print("Test Passed")
+else:
+    print("Test Failed")
+
+driver.quit()
+
+
+
+## replace driver.get(with your index.html path)
+
+
+step 5:run test
+
+python test.py
+
+🎯 Expected Output
+
+Browser opens → clicks button → prints:
+
+Output: Hello Student!
+Test Passed
+
+
+Basics
+
+Q1: What is Selenium?
+👉 Tool for automating web browsers.
+
+Q2: Why use Selenium?
+👉 For automated testing of web apps.
+
+🔹 Components
+
+Q3: What is WebDriver?
+👉 Interface to control browser.
+
+Q4: What is ChromeDriver?
+👉 Driver to control Chrome browser.
+
+🔹 Code
+
+Q5: What does find_element do?
+👉 Locates elements on web page.
+
+Q6: What is By.ID?
+👉 Method to find element using ID.
+
+🔹 Testing
+
+Q7: What is test case?
+👉 Steps to verify functionality.
+
+Q8: What is automation testing?
+👉 Testing using scripts instead of manual work.

@@ -1,0 +1,254 @@
+
+# ✅ Q3: Automated Deployment using Docker (15 Marks)
+* Create Dockerfile
+* Build Docker image
+* Run containerized Flask app 
+
+* **Docker** = tool to package app + dependencies
+* **Image** = blueprint of app
+* **Container** = running app
+> “Docker allows applications to run consistently in isolated containers.”
+
+# 🛠️ 2. STEP-BY-STEP PRACTICAL (WITH MEANING)
+
+## 🔹 Step 1: Create Project Folder
+cmd 
+mkdir flask-docker
+cd flask-docker
+```
+
+👉 Creates and enters project directory
+
+---
+
+## 🔹 Step 2: Create Flask App
+
+```bash id="d2"
+notepad app.py
+```
+
+Paste:
+
+```python id="d3"
+from flask import Flask
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello from Docker!"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+```
+
+### 🧠 Explanation
+
+* `host='0.0.0.0'` → allows external access (IMPORTANT for Docker)
+* `port=5000` → app runs on port 5000
+
+---
+
+## 🔹 Step 3: Create requirements.txt
+
+```bash
+notepad requirements.txt
+```
+
+Add:
+
+flask == 2.3.2
+```
+
+👉 Tells Docker which dependencies to install
+
+## 🔹 Step 4: Create Dockerfile
+
+```bash
+notepad Dockerfile
+```
+
+Paste:
+
+```dockerfile id="d7"
+FROM python:3.9
+WORKDIR /app
+COPY . /app
+RUN pip install -r requirements.txt
+CMD ["python", "app.py"]
+```
+
+---
+
+## 🧠 Dockerfile Explanation (VERY IMPORTANT)
+
+### 1️⃣
+
+```dockerfile id="d8"
+FROM python:3.9
+```
+
+👉 Base image (Python environment)
+
+---
+
+### 2️⃣
+
+```dockerfile id="d9"
+WORKDIR /app
+```
+
+👉 Sets working directory inside container
+
+---
+
+### 3️⃣
+
+```dockerfile id="d10"
+COPY . /app
+```
+
+👉 Copies all files into container
+
+---
+
+### 4️⃣
+
+```dockerfile id="d11"
+RUN pip install -r requirements.txt
+```
+
+👉 Installs Flask dependency
+
+---
+
+### 5️⃣
+
+```dockerfile id="d12"
+CMD ["python", "app.py"]
+```
+
+👉 Command to run app
+
+---
+
+## 🔹 Step 5: Build Docker Image
+
+```bash 
+docker build -t flask-app .
+```
+
+👉 **Meaning:**
+
+* `build` → creates image
+* `-t flask-app` → names image
+* `.` → current directory
+
+💬 Viva line:
+
+> “Docker build creates an image from Dockerfile.”
+
+---
+
+## 🔹 Step 6: Run Container
+
+```bash id="d14"
+docker run -p 5000:5000 flask-app
+```
+
+👉 **Meaning:**
+
+* `run` → starts container
+* `-p 5000:5000` → maps port
+
+  * first = system port
+  * second = container port
+
+---
+
+## 🌐 Step 7: Output
+
+Open browser:
+
+```
+http://localhost:5000
+```
+
+👉 Output:
+
+```
+Hello from Docker!
+```
+
+---
+
+# 🎯 3. Expected Output
+
+* Docker image created
+* Container running
+* Flask app accessible in browser
+
+# 🎤 5. VIVA QUESTIONS (VERY IMPORTANT)
+
+---
+
+## 🔹 Basics
+
+**Q1: What is Docker?**
+👉 Platform to run applications in containers.
+
+---
+
+**Q2: Difference between image and container?**
+👉 Image = blueprint, Container = running instance
+
+---
+
+## 🔹 Dockerfile
+
+**Q3: What is Dockerfile?**
+👉 Script to build Docker image.
+
+---
+
+**Q4: What does FROM do?**
+👉 Specifies base image.
+
+---
+
+**Q5: What is CMD?**
+👉 Default command to run container.
+
+---
+
+## 🔹 Commands
+
+**Q6: What does docker build do?**
+👉 Creates image from Dockerfile.
+
+---
+
+**Q7: What does docker run do?**
+👉 Runs container from image.
+
+---
+
+## 🔹 Advanced
+
+**Q8: Why use Docker?**
+👉 Consistency, portability, isolation.
+
+---
+
+**Q9: What is port mapping?**
+👉 Connects container port to system port.
+
+
+# 🔥 BONUS (IMPRESS EXAMINER)
+
+Run this:
+
+```bash 
+docker ps
+```
+
+👉 Shows running containers
